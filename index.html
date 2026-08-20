@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; img-src * data: blob:; media-src * data: blob:; connect-src *; font-src * data:; style-src 'self' 'unsafe-inline' https:;">
+<title>Wavely</title>
+<meta name="description" content="Wavely is a modern, responsive web music player clone. Listen to music, browse playlists, and enjoy a premium audio interface online." />
+<meta property="og:title" content="Wavely - Web Music Player" />
+<meta property="og:description" content="Experience music with a modern web player interface." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://wavely.asmit.tech/" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Wavely",
+  "operatingSystem": "All",
+  "applicationCategory": "MultimediaApplication",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "A modern web music player clone allowing users to listen to music and browse playlists online."
+}
+</script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<!-- Tauri desktop shim must run before the engine; it self-guards when not in Tauri. -->
+<script src="/tauri-shim.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

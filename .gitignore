@@ -1,0 +1,11 @@
+.vercel
+.env.local
+.env*.local
+node_modules
+dist
+dist-ssr
+*.local
+.claude
+.impeccable
+graphify-out
+.DS_Store

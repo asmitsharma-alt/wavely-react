@@ -1,0 +1,108 @@
+  <canvas id="lyricsVizCanvas"></canvas>
+  <div id="lyricsBg"></div>
+  <div id="ambientGlow"></div>
+  <div id="lyricsOverlay"></div>
+
+  <!-- Blur/visualizer toggles were deliberately retired in favour of keyboard
+       shortcuts (Ctrl+V visualizer, C layout); the engine only syncs their .off
+       state now. The font cycler still has a live handler, so it lives here. -->
+  <div id="lyricsToggles">
+    <button class="lyr-tog" id="lyrFontBtn" title="Cycle lyrics font (T)" aria-label="Cycle lyrics font">Aa · <span id="lyrFontLabel">Default</span></button>
+    <button class="lyr-tog" id="lyrAdjustBtn" title="Move &amp; resize the cover and lyrics" aria-label="Adjust layout" aria-pressed="false">⤢ Adjust</button>
+    <button class="lyr-tog" id="lyrResetBtn" title="Reset cover and lyrics to their default position and size" aria-label="Reset layout" hidden>Reset</button>
+    <button class="lyr-tog" id="lyrVideoBtn" title="Record a 20s vertical lyric video (records in real time)" aria-label="Export lyric video">🎬 Video</button>
+  </div>
+  <div id="lyricsClose" title="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+
+  <div id="lyrAdjustHint">Drag to move · scroll wheel to resize · click Adjust again when done</div>
+
+  <div id="lyricsStage">
+    <div class="lyr-cover-side">
+      <img id="lyricsCoverArt" src="" alt="Album artwork in fullscreen lyrics view">
+    </div>
+    <div class="lyr-lyrics-side">
+      <div id="lyricsScroll"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       Apple Music–style floating fullscreen transport bar.
+       Sits at the bottom of the viewport as a pill-shaped frosted-glass bar.
+       All IDs are preserved so public/engine.js binds work unchanged.
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="lyrControls">
+    <!-- Top row: full-width progress bar -->
+    <div class="lyr-prog-row">
+      <span id="lyrCurTime">0:00</span>
+      <div id="lyrProgressBar" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="lyrProgressFill"></div></div>
+      <span id="lyrDurTime">0:00</span>
+    </div>
+
+    <!-- Bottom row: track info + controls + actions -->
+    <div class="lyr-bar-main">
+      <!-- Left: mini artwork + track meta -->
+      <div class="lyr-bar-left">
+        <img id="lyrBarArt" class="lyr-bar-art" src="" alt="" />
+        <div class="lyr-meta">
+          <div id="lyrTitle">Not Playing</div>
+          <div id="lyrArtist"></div>
+        </div>
+      </div>
+
+      <!-- Center: playback controls -->
+      <div class="lyr-transport">
+        <button id="lyrShuffle" title="Shuffle" aria-label="Shuffle" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8"/>
+            <line x1="4" y1="20" x2="21" y2="3"/>
+            <polyline points="21 16 21 21 16 21"/>
+            <line x1="15" y1="15" x2="21" y2="21"/>
+            <line x1="4" y1="4" x2="9" y2="9"/>
+          </svg>
+        </button>
+        <button id="lyrPrev" title="Previous" aria-label="Previous track">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+          </svg>
+        </button>
+        <button id="lyrPlay" class="lyr-play" title="Play/Pause" aria-label="Play or pause">
+          <svg class="lyr-play-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </button>
+        <button id="lyrNext" title="Next" aria-label="Next track">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+          </svg>
+        </button>
+        <button id="lyrRepeat" title="Repeat" aria-label="Repeat" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"/>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+            <polyline points="7 23 3 19 7 15"/>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Right: volume + action buttons -->
+      <div class="lyr-bar-right">
+        <span class="lyr-bar-heart" id="lyrBarHeart" role="button" tabindex="0" title="Like" aria-label="Like" aria-pressed="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+        </span>
+        <div class="lyr-vol-wrap">
+          <button class="lyr-vol-btn" id="lyrMute" title="Volume" aria-label="Mute">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+          </button>
+          <div class="lyr-vol" id="lyrVol" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div class="lyr-vol-fill" id="lyrVolFill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
